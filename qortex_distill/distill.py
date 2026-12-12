@@ -102,7 +102,8 @@ def dagger(cfg: Config, parent: Parent, task: str, device, ckpt: Path | None = N
     history, start = [], 0
     if ckpt and ckpt.exists():
         s = torch.load(ckpt, map_location=device)
-        student.load_state_dict(s["student"]), opt.load_state_dict(s["opt"])
+        student.load_state_dict(s["student"])
+        opt.load_state_dict(s["opt"])
         states, history, start = s["states"], s["history"], s["iter"] + 1
         log(f"{task}: resumed at DAgger iter {start}")
     for it in range(start, cfg.dagger_iters):

@@ -13,7 +13,7 @@ def test_json_round_trip_is_exact(students, tmp_path):
     for task, (student, _) in students.items():
         export.save(student, task, tmp_path / f"{task}.json")
         back = export.load(tmp_path / f"{task}.json")
-        o = torch.randn(256, 2 * back.net[0].in_features // 2)
+        o = torch.randn(256, back.net[0].in_features)
         assert torch.equal(student(o)[0], back(o)[0]), task
 
 
