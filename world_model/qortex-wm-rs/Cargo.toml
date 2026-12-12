@@ -1,0 +1,10 @@
+[package]
+name = "qortex-wm"
+version = "0.1.0"
+edition = "2021"
+description = "Allocation-free latent rollouts of an exported Qortex world model for CPU planning"
+license = "MIT"
+
+[profile.release]
+codegen-units = 1
+lto = true
