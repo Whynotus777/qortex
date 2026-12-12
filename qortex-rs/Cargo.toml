@@ -1,0 +1,14 @@
+[package]
+name = "qortex-rs"
+version = "0.1.0"
+edition = "2021"
+description = "Runs Qortex-distilled student policies inside a hard real-time control loop: pure Rust, no allocation on the hot path"
+license = "LicenseRef-Proprietary"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

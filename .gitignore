@@ -8,3 +8,4 @@ __pycache__/
 .vercel/
 MUJOCO_LOG.TXT
 runs/
+qortex-rs/target/
