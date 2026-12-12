@@ -6,20 +6,26 @@ import torch
 
 from qortex_wm.export import write_qwm
 from qortex_wm.plan import LatentMPPI, episode_return, random_policy
-from qortex_wm.sims import Pendulum, collect
+from qortex_wm.sims import SIMS, collect
 from qortex_wm.train import Config, train
 
 HORIZON = 10
+# Bounds set from measured CPU runs (pendulum max err 0.007, reacher 0.039; planning gaps +246 and +51) with
+# several-fold headroom, so they catch regressions without flaking on seeds.
+ERR_BOUND = {"pendulum": 0.03, "reacher": 0.1}
+PLAN_MARGIN = {"pendulum": 100.0, "reacher": 20.0}
+ENVS = pytest.mark.parametrize("env", ["pendulum", "reacher"])
 
 
+@ENVS
 @torch.no_grad()
-def test_multistep_prediction_error_bounded_on_held_out(pendulum_model):
-    m = pendulum_model
-    obs, act, _ = collect(Pendulum(64, seed=999), 40)  # held out: seeds never seen in training
+def test_multistep_prediction_error_bounded_on_held_out(env, request):
+    m = request.getfixturevalue(f"{env}_model")
+    obs, act, _ = collect(SIMS[env](64, seed=999), 40)  # held out: seeds never seen in training
     pred = m.predict_obs(obs[:, 0], act[:, :HORIZON])
     err = ((pred - obs[:, 1 : HORIZON + 1]) / m.obs_sd).pow(2).mean((0, 2))
     hold = ((obs[:, :1] - obs[:, 1 : HORIZON + 1]) / m.obs_sd).pow(2).mean((0, 2))
-    assert err.max() < ERR_BOUND, err
+    assert err.max() < ERR_BOUND[env], err
     assert err[-1] < 0.5 * hold[-1], (err[-1], hold[-1])  # beats "nothing changes" over the horizon
 
 
