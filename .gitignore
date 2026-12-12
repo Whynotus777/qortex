@@ -7,3 +7,4 @@ __pycache__/
 .DS_Store
 .vercel/
 MUJOCO_LOG.TXT
+runs/
